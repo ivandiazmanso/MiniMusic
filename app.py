@@ -186,3 +186,101 @@ def publicar():
             conn.close()
 
     return redirect(url_for('feed'))
+
+
+@app.route('/album/<int:post_id>', methods=['GET', 'POST'])
+def detalle_album(post_id):
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        # Guarda un comentario nuevo en el hilo del álbum si se envía el formulario
+        if request.method == 'POST':
+            contenido = request.form['contenido'].strip()
+            if contenido:
+                cursor.execute(
+                    "INSERT INTO comentarios (contenido, post_id, user_id) VALUES (?, ?, ?)",
+                    (contenido, post_id, session['user_id'])
+                )
+                conn.commit()
+                flash('Comentario añadido al hilo.', 'success')
+                return redirect(url_for('detalle_album', post_id=post_id))
+
+        # Obtiene los datos completos del álbum
+        cursor.execute("""
+            SELECT p.id, p.titulo, p.artista, p.genero, p.anio, p.portada_url, p.resena, u.username
+            FROM publicaciones p
+            JOIN usuarios u ON p.user_id = u.id
+            WHERE p.id = ?
+        """, (post_id,))
+        album = cursor.fetchone()
+
+        if not album:
+            flash('El álbum solicitado no existe.', 'warning')
+            return redirect(url_for('feed'))
+
+        # Obtiene los comentarios asociados al álbum
+        cursor.execute("""
+            SELECT c.contenido, c.fecha_comentario, u.username
+            FROM comentarios c
+            JOIN usuarios u ON c.user_id = u.id
+            WHERE c.post_id = ?
+            ORDER BY c.fecha_comentario ASC
+        """, (post_id,))
+        comentarios = cursor.fetchall()
+
+        return render_template('album.html', album=album, comentarios=comentarios)
+    except mariadb.Error as e:
+        flash(f'Error al cargar el álbum: {e}', 'danger')
+        return redirect(url_for('feed'))
+    finally:
+        if conn:
+            conn.close()
+
+
+@app.route('/perfil', methods=['GET', 'POST'])
+def perfil():
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        # Actualiza la contraseña del usuario si envía el formulario
+        if request.method == 'POST':
+            nueva_password = request.form['nueva_password']
+            if len(nueva_password) < 4:
+                flash('La nueva contraseña debe tener al menos 4 caracteres.', 'warning')
+            else:
+                hashed_pw = generate_password_hash(nueva_password)
+                cursor.execute(
+                    "UPDATE usuarios SET password = ? WHERE id = ?",
+                    (hashed_pw, session['user_id'])
+                )
+                conn.commit()
+                flash('Contraseña actualizada correctamente.', 'success')
+
+        # Consulta los datos del usuario logueado para mostrarlos en el perfil
+        cursor.execute(
+            "SELECT username, email, fecha_registro FROM usuarios WHERE id = ?",
+            (session['user_id'],)
+        )
+        datos_usuario = cursor.fetchone()
+        return render_template('perfil.html', usuario=datos_usuario)
+    except mariadb.Error as e:
+        flash(f'Error en el perfil: {e}', 'danger')
+        return redirect(url_for('feed'))
+    finally:
+        if conn:
+            conn.close()
+
+
+if __name__ == '__main__':
+    # Arranca el servidor de desarrollo de Flask
+    app.run(debug=True)
