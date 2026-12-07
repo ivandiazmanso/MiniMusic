@@ -1,10 +1,96 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-</body>
-</html>
+{% block content %}
+<!-- Cabecera del feed y botón para añadir un nuevo álbum -->
+<div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary">
+    <div>
+        <h1 class="fw-bold mb-0">Explorar Álbumes</h1>
+        <p class="text-secondary mb-0">Descubre reseñas y únete a los hilos de debate</p>
+    </div>
+    <button class="btn btn-apple px-4 py-2" data-bs-toggle="modal" data-bs-target="#modalPublicar">
+        <i class="bi bi-plus-lg"></i> Añadir Álbum
+    </button>
+</div>
+
+<!-- Botones para filtrar el feed por género musical -->
+<div class="mb-4 d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('feed') }}" class="btn btn-sm {% if not genero_actual %}btn-apple{% else %}btn-outline-secondary text-white{% endif %} rounded-pill px-3">Todos</a>
+    {% for g in ['Pop', 'Rock', 'Hip-Hop', 'Electrónica', 'Indie', 'Jazz'] %}
+        <a href="{{ url_for('feed', genero=g) }}" class="btn btn-sm {% if genero_actual == g %}btn-apple{% else %}btn-outline-secondary text-white{% endif %} rounded-pill px-3">
+            {{ g }}
+        </a>
+    {% endfor %}
+</div>
+
+<!-- Listado de álbumes en cuadrícula -->
+<div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-4">
+    {% for post in publicaciones %}
+    <div class="col">
+        <!-- Al pulsar el álbum se abre su vista de detalle -->
+        <a href="{{ url_for('detalle_album', post_id=post[0]) }}" class="text-decoration-none text-white">
+            <div class="card album-card">
+                <img src="{{ post[5] }}" alt="{{ post[1] }}" class="album-cover mb-2">
+                <h6 class="fw-bold mb-0 text-truncate">{{ post[1] }}</h6>
+                <small class="text-secondary d-block text-truncate">{{ post[2] }} • {{ post[4] }}</small>
+                <span class="badge bg-dark border border-secondary mt-1" style="width: fit-content;">{{ post[3] }}</span>
+            </div>
+        </a>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5 text-secondary">
+        <i class="bi bi-disc fs-1"></i>
+        <p class="mt-2">Aún no hay álbumes en esta categoría. ¡Sé el primero en recomendar uno!</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Ventana modal para publicar un álbum nuevo -->
+<div class="modal fade" id="modalPublicar" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="{{ url_for('publicar') }}" method="POST" class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold">Recomendar un Álbum</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Título del Álbum</label>
+                    <input type="text" name="titulo" class="form-control bg-black text-white border-secondary" required>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Artista</label>
+                        <input type="text" name="artista" class="form-control bg-black text-white border-secondary" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Año</label>
+                        <input type="number" name="anio" value="2024" class="form-control bg-black text-white border-secondary" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Género</label>
+                    <select name="genero" class="form-select bg-black text-white border-secondary">
+                        <option>Pop</option>
+                        <option>Rock</option>
+                        <option>Hip-Hop</option>
+                        <option>Electrónica</option>
+                        <option>Indie</option>
+                        <option>Jazz</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">URL de la Portada (Imagen)</label>
+                    <input type="url" name="portada_url" placeholder="https://..." class="form-control bg-black text-white border-secondary">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tu reseña / opinión</label>
+                    <textarea name="resena" rows="3" class="form-control bg-black text-white border-secondary" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="submit" class="btn btn-apple w-100">Publicar en MiniMusic</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
