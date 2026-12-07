@@ -108,3 +108,81 @@ def logout():
     session.clear()
     # Redirige de vuelta a la pantalla de login
     return redirect(url_for('login'))
+
+@app.route('/')
+def feed():
+    # Si no ha iniciado sesión, lo mandamos al login
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    # Lee el filtro de género si viene por URL (?genero=Rock)
+    genero_filtro = request.args.get('genero', '')
+    conn = None
+    publicaciones = []
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        # Hacemos JOIN con usuarios para mostrar quién publicó cada álbum
+        if genero_filtro:
+            cursor.execute("""
+                SELECT p.id, p.titulo, p.artista, p.genero, p.anio, p.portada_url, u.username
+                FROM publicaciones p
+                JOIN usuarios u ON p.user_id = u.id
+                WHERE p.genero = ?
+                ORDER BY p.fecha_publicacion DESC
+            """, (genero_filtro,))
+        else:
+            cursor.execute("""
+                SELECT p.id, p.titulo, p.artista, p.genero, p.anio, p.portada_url, u.username
+                FROM publicaciones p
+                JOIN usuarios u ON p.user_id = u.id
+                ORDER BY p.fecha_publicacion DESC
+            """)
+        publicaciones = cursor.fetchall()
+    except mariadb.Error as e:
+        flash(f'No se pudo cargar el catálogo: {e}', 'danger')
+    finally:
+        if conn:
+            conn.close()
+
+    return render_template(
+        'index.html',
+        publicaciones=publicaciones,
+        genero_actual=genero_filtro
+    )
+
+
+@app.route('/publicar', methods=['POST'])
+def publicar():
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    titulo = request.form['titulo'].strip()
+    artista = request.form['artista'].strip()
+    genero = request.form['genero']
+    anio = request.form['anio']
+    # Si no ponen URL de portada, usamos una imagen por defecto
+    portada_url = (
+        request.form['portada_url'].strip()
+        or 'https://via.placeholder.com/300/1c1c1e/fa243c?text=MiniMusic'
+    )
+    resena = request.form['resena'].strip()
+
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO publicaciones (titulo, artista, genero, anio, portada_url, resena, user_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (titulo, artista, genero, anio, portada_url, resena, session['user_id']))
+        conn.commit()
+        flash('Álbum publicado en el catálogo.', 'success')
+    except mariadb.Error as e:
+        flash(f'Error al guardar la publicación: {e}', 'danger')
+    finally:
+        if conn:
+            conn.close()
+
+    return redirect(url_for('feed'))
