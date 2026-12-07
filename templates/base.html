@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MiniMusic - Foro Musical</title>
+    <!-- Estilos de Bootstrap 5 e iconos -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <style>
@@ -12,7 +13,7 @@
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
-        /* Barra lateral estilo Apple Music */
+        /* Barra lateral fija estilo Apple Music */
         .sidebar {
             width: 250px;
             height: 100vh;
@@ -52,7 +53,7 @@
             background-color: #2c2c2e;
             color: #fa243c;
         }
-        /* Tarjetas de álbumes */
+        /* Tarjetas cuadradas de álbumes */
         .album-card {
             background: transparent;
             border: none;
@@ -78,6 +79,7 @@
 </head>
 <body>
 
+    <!-- Menú lateral visible solo cuando hay sesión iniciada -->
     {% if session.get('user_id') %}
     <div class="sidebar">
         <a href="{{ url_for('feed') }}" class="brand-logo">
@@ -99,7 +101,7 @@
     {% endif %}
 
     <div class="{% if session.get('user_id') %}main-content{% else %}container py-5{% endif %}">
-        <!-- Mensajes de alerta / excepciones -->
+        <!-- Avisos y mensajes de error/éxito -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
@@ -111,6 +113,7 @@
             {% endif %}
         {% endwith %}
 
+        <!-- Contenido específico de cada vista -->
         {% block content %}{% endblock %}
     </div>
 
