@@ -1,10 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-</body>
-</html>
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-5 col-lg-4">
+        <!-- Caja principal de registro -->
+        <div class="p-4 rounded-4" style="background-color: #1c1c1e; border: 1px solid #2c2c2e;">
+            <div class="text-center mb-4">
+                <div class="fs-1 mb-1" style="color: #fa243c;">
+                    <i class="bi bi-disc-fill"></i>
+                </div>
+                <h2 class="fw-bold mb-1">Crear cuenta</h2>
+                <p class="text-secondary small mb-0">Únete a la comunidad de MiniMusic</p>
+            </div>
+
+            <!-- Formulario de registro de usuario -->
+            <form action="{{ url_for('registro') }}" method="POST">
+                <div class="mb-3">
+                    <label for="username" class="form-label small text-secondary">Nombre de usuario</label>
+                    <input type="text" id="username" name="username" class="form-control bg-black text-white border-secondary py-2" placeholder="ej. melomano99" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label small text-secondary">Correo electrónico</label>
+                    <input type="email" id="email" name="email" class="form-control bg-black text-white border-secondary py-2" placeholder="tu@correo.com" required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label small text-secondary">Contraseña</label>
+                    <input type="password" id="password" name="password" class="form-control bg-black text-white border-secondary py-2" placeholder="Mínimo 4 caracteres" required>
+                </div>
+
+                <button type="submit" class="btn btn-apple w-100 py-2 mb-3">
+                    Registrarse
+                </button>
+            </form>
+
+            <!-- Enlace para volver al login -->
+            <div class="text-center pt-2 border-top border-secondary">
+                <span class="text-secondary small">¿Ya tienes cuenta?</span>
+                <a href="{{ url_for('login') }}" class="small fw-semibold text-decoration-none ms-1" style="color: #fa243c;">
+                    Inicia sesión
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
