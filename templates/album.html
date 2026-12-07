@@ -5,6 +5,76 @@
     <title>Title</title>
 </head>
 <body>
+    {% extends 'base.html' %}
 
+{% block content %}
+<!-- Botón para volver al feed principal -->
+<div class="mb-4">
+    <a href="{{ url_for('feed') }}" class="btn btn-sm btn-outline-secondary text-white rounded-pill px-3">
+        <i class="bi bi-arrow-left"></i> Volver a Explorar
+    </a>
+</div>
+
+<!-- Información principal del álbum y reseña -->
+<div class="row g-4 align-items-end mb-5 pb-4 border-bottom border-secondary">
+    <div class="col-md-4 col-lg-3">
+        <img src="{{ album[5] }}" alt="{{ album[1] }}" class="album-cover">
+    </div>
+    <div class="col-md-8 col-lg-9">
+        <span class="badge rounded-pill px-3 py-2 mb-2" style="background-color: rgba(250, 36, 60, 0.15); color: #fa243c;">
+            {{ album[3] }} • {{ album[4] }}
+        </span>
+        <h1 class="display-5 fw-bold mb-1">{{ album[1] }}</h1>
+        <h4 class="text-secondary fw-normal mb-3">{{ album[2] }}</h4>
+
+        <div class="p-3 rounded-3 mb-3" style="background-color: #1c1c1e; border: 1px solid #2c2c2e;">
+            <small class="text-secondary d-block mb-1">
+                Reseña de <strong class="text-white">@{{ album[7] }}</strong>
+            </small>
+            <p class="mb-0" style="line-height: 1.6;">{{ album[6] }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Hilo de comentarios del álbum -->
+<div class="row">
+    <div class="col-lg-8">
+        <h4 class="fw-bold mb-3">
+            <i class="bi bi-chat-left-text me-2" style="color: #fa243c;"></i>
+            Hilo de comentarios ({{ comentarios|length }})
+        </h4>
+
+        <!-- Formulario para añadir un nuevo comentario -->
+        <form action="{{ url_for('detalle_album', post_id=album[0]) }}" method="POST" class="mb-4">
+            <div class="p-3 rounded-3" style="background-color: #1c1c1e; border: 1px solid #2c2c2e;">
+                <label for="contenido" class="form-label small text-secondary">Añade tu opinión o debate sobre este álbum</label>
+                <textarea id="contenido" name="contenido" rows="2" class="form-control bg-black text-white border-secondary mb-2" placeholder="Escribe un comentario..." required></textarea>
+                <div class="text-end">
+                    <button type="submit" class="btn btn-apple btn-sm px-4 py-2">
+                        Publicar comentario
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Lista de comentarios publicados -->
+        <div class="d-flex flex-column gap-3">
+            {% for com in comentarios %}
+            <div class="p-3 rounded-3" style="background-color: #1c1c1e; border: 1px solid #2c2c2e;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-semibold" style="color: #fa243c;">@{{ com[2] }}</span>
+                    <small class="text-secondary">{{ com[1] }}</small>
+                </div>
+                <p class="mb-0 text-light">{{ com[0] }}</p>
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-secondary rounded-3" style="background-color: #1c1c1e; border: 1px dashed #2c2c2e;">
+                Todavía no hay comentarios en este hilo. ¡Inicia la conversación!
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
 </body>
 </html>
